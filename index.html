@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Halfshaft Garage: independent car repair, diagnostics, brakes, servicing and more.">
+<title>Halfshaft Garage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: full-bleed 3D service bay hero, then a workshop "floor" of panels separated by hazard-stripe rules. Single dark look by choice. */
+:root{
+  color-scheme: dark;
+  --steel: #111a22;        /* page ground: blue-black workshop steel */
+  --panel: #17232d;        /* raised surfaces */
+  --panel-2: #1d2b37;
+  --line: #2a3a47;
+  --text: #e6ecf1;
+  --muted: #8d9daa;
+  --amber: #ffb21a;        /* hazard / lift paint */
+  --amber-ink: #1a1305;
+  --ok: #67d38a;
+  --warn: #ffb21a;
+  --crit: #ff6152;
+  --display: "Big Shoulders Display", "Oswald", "Arial Narrow", Impact, sans-serif;
+  --body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --hazard: repeating-linear-gradient(-45deg, var(--amber) 0 14px, var(--steel) 14px 28px);
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+}
+*{box-sizing:border-box}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--steel);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.6;overflow-x:hidden}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding-left:var(--gutter-l);padding-right:var(--gutter-r)}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:.95;text-wrap:balance;margin:0;letter-spacing:.005em;text-transform:uppercase}
+h2{font-size:clamp(2.4rem,5vw,3.8rem)}
+h3{font-size:1.6rem;font-weight:800}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.mono{font-family:var(--mono)}
+.lede{color:var(--muted);max-width:60ch}
+.btn{display:inline-flex;align-items:center;gap:.6em;padding:.85em 1.3em;border-radius:4px;border:1px solid var(--line);background:var(--panel);text-decoration:none;font-weight:600;cursor:pointer;transition:transform .2s, background .2s, border-color .2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--muted)}
+.btn.primary{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.btn.primary:hover{background:#ffc247}
+.btn svg{width:18px;height:18px}
+
+/* ---------- header ---------- */
+header.top{position:relative;z-index:5;border-bottom:1px solid var(--line);background:var(--steel)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand svg{width:34px;height:34px}
+.brand b{font-family:var(--display);font-size:1.5rem;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+nav.links{display:flex;gap:26px;font-size:.95rem}
+nav.links a{text-decoration:none;color:var(--muted);transition:color .2s}
+nav.links a:hover{color:var(--text)}
+@media (max-width:860px){nav.links{display:none}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:700px;overflow:hidden;background:
+  radial-gradient(60% 70% at 68% 60%, #213140 0%, transparent 70%),
+  linear-gradient(180deg,#0e161d 0%, var(--steel) 100%)}
+.stage{position:absolute;inset:0;z-index:1}
+.stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg, rgba(14,22,29,.92) 0%, rgba(14,22,29,.6) 34%, transparent 58%)}
+.hero-inner{position:relative;z-index:3;padding-block:84px 64px;pointer-events:none}
+.hero-copy{max-width:580px;pointer-events:auto;perspective:800px}
+.hero h1{font-size:clamp(3rem,6vw,5.4rem);font-weight:900;margin:18px 0 22px}
+.hero h1 .ln{display:block}
+.hero h1 .ln > span{display:block;animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+.hero h1 .ln:nth-child(2) > span{animation-delay:.12s}
+.hero h1 .ln:nth-child(3) > span{animation-delay:.24s;color:var(--amber)}
+.hero .lede{font-size:1.1rem;color:#b4c1cc;animation:fadeUp .9s .45s both}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;animation:fadeUp .9s .6s both}
+.facts{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:38px;font-family:var(--mono);font-size:.78rem;color:var(--muted);animation:fadeUp .9s .75s both}
+.facts span{display:flex;align-items:center;gap:8px}
+.facts span::before{content:"";width:6px;height:6px;background:var(--amber);transform:rotate(45deg)}
+@keyframes rise{from{transform:translateY(40%) rotateX(-50deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.chip{position:absolute;top:22px;right:max(22px, env(safe-area-inset-right, 0px));z-index:4;display:flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(17,26,34,.78);border:1px solid var(--line);padding:8px 12px;border-radius:3px;backdrop-filter:blur(6px)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(103,211,138,.7);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(103,211,138,0)}100%{box-shadow:0 0 0 0 rgba(103,211,138,0)}}
+.drag-hint{position:absolute;left:50%;bottom:18px;z-index:4;transform:translateX(10%);font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;pointer-events:none}
+
+.hotspots{position:absolute;inset:0;z-index:3;pointer-events:none}
+.hs{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;transition:opacity .3s}
+.hs .dot{position:relative;width:16px;height:16px;border-radius:50%;background:var(--steel);border:2px solid var(--amber);flex:none}
+.hs .dot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid var(--amber);animation:pulse 2.2s infinite}
+.hs .tag{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(17,26,34,.85);border:1px solid var(--line);padding:3px 7px;border-radius:2px;white-space:nowrap;opacity:0;transform:translateX(-4px);transition:.25s}
+.hs:hover .tag,.hs:focus-visible .tag,.hs.on .tag{opacity:1;transform:none}
+.hs.on .dot{background:var(--amber)}
+.hs.behind{opacity:.25}
+@keyframes pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
+
+.readout{position:absolute;right:max(22px, env(safe-area-inset-right, 0px));bottom:56px;z-index:4;width:320px;max-width:calc(100% - 32px);
+  background:rgba(17,26,34,.88);border:1px solid var(--line);border-left:3px solid var(--amber);padding:16px 18px;border-radius:3px;backdrop-filter:blur(8px)}
+.readout .eyebrow{display:flex;justify-content:space-between}
+.readout h3{font-size:1.5rem;margin:6px 0 8px}
+.readout p{font-size:.92rem;color:#b4c1cc;line-height:1.5}
+.readout dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 0;font-family:var(--mono);font-size:.74rem}
+.readout dt{color:var(--muted)}
+.readout dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.readout.swap{animation:swap .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{from{transform:translateY(8px) rotateX(18deg);opacity:.2}to{transform:none;opacity:1}}
+.nogl{position:absolute;inset:auto 0 40% 0;text-align:center;color:var(--muted);font-family:var(--mono);font-size:.8rem}
+
+@media (max-width:900px){
+  .hero{min-height:0}
+  .hero::after{display:none}
+  .hero-inner{padding-block:44px 8px}
+  .stage{position:relative;height:520px}
+  .readout{left:16px;right:16px;width:auto;max-width:none;bottom:14px;padding:12px 14px}
+  .readout p{font-size:.85rem}
+  .readout dl{display:none}
+  .chip{top:12px;right:16px}
+  .drag-hint{display:none}
+}
+
+/* ---------- hazard rule ---------- */
+.hazard{height:10px;background:var(--hazard);background-size:40px 40px;animation:slide 2.5s linear infinite;opacity:.9}
+@keyframes slide{to{background-position:40px 0}}
+
+section{padding-block:96px}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 40px;margin-bottom:48px}
+.sec-head > div{display:grid;gap:14px;min-width:0}
+
+/* ---------- reveal (transform only, content is always visible) ---------- */
+.rv{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.pre{transform:translateY(36px)}
+
+/* ---------- services: tilt + flip ---------- */
+.svc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;perspective:1200px}
+@media (max-width:980px){.svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.svc-grid{grid-template-columns:1fr}}
+.svc{position:relative;height:330px;transform-style:preserve-3d;transition:transform .25s ease-out}
+.svc-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
+.svc.flipped .svc-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);border-radius:6px;padding:26px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,var(--panel-2),var(--panel))}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#2a2210,#1b170d);border-color:#4a3a14}
+.svc .ico{width:54px;height:54px;color:var(--amber);transform:translateZ(40px)}
+.svc .price{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.svc .price b{color:var(--text);font-weight:500;font-size:1rem}
+.svc .face p{color:var(--muted);font-size:.95rem}
+.svc .flip{margin-top:auto;align-self:flex-start;background:none;border:0;padding:0;font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);cursor:pointer;display:flex;gap:8px;align-items:center}
+.svc .flip::after{content:"↻";font-size:1rem;transition:transform .4s}
+.svc .flip:hover::after{transform:rotate(180deg)}
+.back ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px;font-size:.93rem}
+.back li{display:flex;gap:10px;align-items:baseline}
+.back li::before{content:"";flex:none;width:10px;height:6px;border-left:2px solid var(--amber);border-bottom:2px solid var(--amber);transform:rotate(-45deg) translateY(-3px)}
+.back .spec{font-family:var(--mono);font-size:.74rem;color:#d9b562;border-top:1px dashed #4a3a14;padding-top:10px}
+
+/* ---------- process ---------- */
+.process{background:var(--panel);border-block:1px solid var(--line)}
+.track{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;--p:0}
+.track::before,.track::after{content:"";position:absolute;left:0;top:23px;height:3px;border-radius:2px}
+.track::before{right:0;background:var(--line)}
+.track::after{width:calc(var(--p) * 100%);background:var(--amber);box-shadow:0 0 18px rgba(255,178,26,.6);transition:width .15s linear}
+.step{position:relative;display:grid;gap:10px;align-content:start;min-width:0}
+.step .n{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--steel);border:2px solid var(--line);font-family:var(--display);font-weight:900;font-size:1.3rem;position:relative;z-index:1;transition:.4s}
+.step.on .n{border-color:var(--amber);background:var(--amber);color:var(--amber-ink);transform:scale(1.08)}
+.step .when{font-family:var(--mono);font-size:.74rem;color:var(--amber)}
+.step h3{font-size:1.45rem}
+.step p{color:var(--muted);font-size:.94rem}
+@media (max-width:860px){
+  .track{grid-template-columns:1fr;gap:30px;padding-left:66px}
+  .track::before,.track::after{left:23px;top:0;width:3px;height:auto}
+  .track::before{bottom:0}
+  .track::after{height:calc(var(--p) * 100%);width:3px;transition:height .15s linear}
+  .step .n{position:absolute;left:-66px;top:-4px}
+}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:72px}
+.stat{background:var(--steel);padding:26px 22px;display:grid;gap:4px}
+.stat b{font-family:var(--display);font-weight:900;font-size:2.8rem;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.9rem}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- OBD lookup ---------- */
+.obd{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:start}
+@media (max-width:900px){.obd{grid-template-columns:1fr}.scanner,.scanner:hover{transform:none}}
+.scanner{background:linear-gradient(180deg,#22303c,#161f27);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 30px 60px -30px #000, inset 0 1px 0 rgba(255,255,255,.06);transform:perspective(900px) rotateY(6deg) rotateX(4deg);transition:transform .6s}
+.scanner:hover{transform:perspective(900px) rotateY(0) rotateX(0)}
+.screen{background:#0a1410;border-radius:6px;border:1px solid #23332b;padding:18px;font-family:var(--mono);color:#9ff0b7;min-height:250px;position:relative;overflow:hidden}
+.screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px);pointer-events:none}
+.screen .row{display:flex;justify-content:space-between;gap:10px;font-size:.72rem;color:#5fae78;letter-spacing:.08em}
+.screen .code{font-size:2.6rem;letter-spacing:.06em;margin:10px 0 4px;color:#c9ffd8;text-shadow:0 0 12px rgba(120,255,160,.45)}
+.screen .meaning{font-size:.9rem;color:#9ff0b7;line-height:1.5}
+.screen .cursor{display:inline-block;width:.6em;height:1em;background:#9ff0b7;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.scan-form{display:flex;gap:10px;margin-top:16px}
+.scan-form input{flex:1;min-width:0;background:var(--steel);border:1px solid var(--line);border-radius:4px;padding:.75em .9em;font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{background:none;border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-family:var(--mono);font-size:.75rem;color:var(--muted);cursor:pointer;transition:.2s}
+.chips button:hover{border-color:var(--amber);color:var(--text)}
+.err{color:var(--crit);font-size:.88rem;margin-top:10px;min-height:1.3em}
+.diag{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:28px;display:grid;gap:20px}
+.diag-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}
+.pill{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:20px;border:1px solid currentColor;display:inline-flex;gap:8px;align-items:center}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{color:var(--ok)}.pill.warn{color:var(--warn)}.pill.crit{color:var(--crit)}
+.diag h3{font-size:2rem}
+.diag .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:520px){.diag .cols{grid-template-columns:1fr}}
+.diag h4{margin:0 0 6px;font-family:var(--mono);font-weight:500;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.diag ul{margin:0;padding-left:1.1em;display:grid;gap:4px}
+.diag .cost{font-family:var(--display);font-size:2.2rem;font-weight:800}
+.diag .note{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+
+/* ---------- booking ---------- */
+.book{background:radial-gradient(70% 90% at 80% 20%, #1f2d39, transparent 70%), var(--steel);border-top:1px solid var(--line)}
+.book-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:48px;align-items:start}
+@media (max-width:900px){.book-grid{grid-template-columns:1fr}}
+form.bk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
+.f{display:grid;gap:6px;min-width:0}
+.f.full{grid-column:1 / -1}
+.f label{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.f input,.f select,.f textarea{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:.75em .9em;width:100%;transition:border-color .2s, box-shadow .2s}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,178,26,.18)}
+.f textarea{resize:vertical;min-height:90px}
+@media (max-width:560px){form.bk{grid-template-columns:1fr}}
+.ticket-wrap{perspective:1000px;position:sticky;top:calc(env(safe-area-inset-top, 0px) + 24px)}
+.ticket{background:#efe9da;color:#1d1a14;border-radius:4px;padding:26px 24px 30px;font-family:var(--mono);font-size:.82rem;position:relative;box-shadow:0 30px 50px -25px rgba(0,0,0,.8);transform:rotate(-1.5deg);transform-origin:top center;transition:transform .5s}
+.ticket:hover{transform:rotate(0)}
+.ticket::before{content:"";position:absolute;left:0;right:0;top:-8px;height:16px;background:radial-gradient(circle at 8px 8px, var(--steel) 6px, transparent 6.5px) 0 0/22px 16px repeat-x}
+.ticket h3{font-family:var(--display);font-size:1.9rem;color:#1d1a14}
+.ticket .jt{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid #1d1a14;padding-bottom:10px;margin-bottom:12px;align-items:end}
+.ticket dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}
+.ticket dt{color:#7a7262;text-transform:uppercase;font-size:.7rem;letter-spacing:.08em;padding-top:2px}
+.ticket dd{margin:0;border-bottom:1px dotted #b3aa96;padding-bottom:4px;overflow-wrap:anywhere}
+.ticket dd.ex{color:#9a917e;font-style:italic}
+.ticket .boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:#7a7262}
+.ticket .boxes span{border:1px solid #b3aa96;padding:6px;display:flex;gap:6px;align-items:center}
+.ticket .boxes span::before{content:"";width:10px;height:10px;border:1px solid #7a7262}
+.ticket .boxes span.chk::before{background:#1d1a14}
+.stamp{position:absolute;right:22px;top:88px;border:3px solid #c0392b;color:#c0392b;font-family:var(--display);font-weight:900;font-size:1.5rem;text-transform:uppercase;padding:2px 10px;transform:rotate(-14deg) scale(2.4);opacity:0;pointer-events:none;letter-spacing:.06em}
+.stamp.go{animation:stamp .5s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{to{transform:rotate(-14deg) scale(1);opacity:.85}}
+.ticket.print{animation:print .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes print{from{transform:rotate(-1.5deg) rotateX(-70deg) translateY(-30px)}to{transform:rotate(-1.5deg)}}
+.notice{margin-top:18px;font-size:.92rem;color:var(--muted);border-left:3px solid var(--amber);padding-left:12px}
+.notice b{color:var(--text)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding-block:56px 40px;background:#0d151b}
+.foot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+@media (max-width:820px){.foot{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.foot{grid-template-columns:1fr}}
+.foot h4{margin:0 0 10px;font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.foot p,.foot li{font-size:.94rem}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.hours li{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.copy{background:none;border:1px solid var(--line);border-radius:3px;padding:2px 8px;font-family:var(--mono);font-size:.7rem;color:var(--muted);cursor:pointer;margin-left:8px}
+.fine{margin-top:40px;font-family:var(--mono);font-size:.72rem;color:#5d6d7a;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  .rv.pre{transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Halfshaft Garage home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="4" fill="#ffb21a"/><path d="M11 9v22M29 9v22M11 20h18" stroke="#1a1305" stroke-width="4.5" stroke-linecap="square"/><circle cx="20" cy="20" r="4" fill="#ffb21a" stroke="#1a1305" stroke-width="3"/></svg>
+      <b>Halfshaft</b>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#services">Services</a>
+      <a href="#process">How a job runs</a>
+      <a href="#codes">Code lookup</a>
+      <a href="#book">Book</a>
+    </nav>
+    <a class="btn primary" href="#book">Book a bay</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero" style="padding-block:0" aria-label="Introduction">
+  <div class="hero-inner wrap">
+    <div class="hero-copy">
+      <div class="eyebrow">Independent workshop · Est. 2009 · 6 bays</div>
+      <h1><span class="ln"><span>We fix what</span></span><span class="ln"><span>the warning light</span></span><span class="ln"><span>is trying to say.</span></span></h1>
+      <p class="lede">Diagnostics, brakes, servicing and repairs for every make. You get a written quote and photos of the worn parts before anyone picks up a spanner.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#book">Book a bay
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn" href="#codes">Look up a fault code</a>
+      </div>
+      <div class="facts">
+        <span>Mon–Sat 07:30–18:00</span>
+        <span>12 mo / 20,000 km warranty</span>
+        <span>Free loan car</span>
+      </div>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="chip"><i></i>Bay 2 · Lift <span id="liftH">1.20</span> m · Wheel spin test</div>
+    <div class="hotspots" id="hotspots"></div>
+    <div class="readout" id="readout" aria-live="polite"></div>
+    <div class="drag-hint">← Drag to walk around the car →</div>
+  </div>
+</section>
+<div class="hazard" aria-hidden="true"></div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">What we work on</div>
+        <h2>Six things we do<br>every single day</h2>
+      </div>
+      <p class="lede">Prices are starting points for a typical hatchback or sedan, parts and labour included. Flip a card to see what the job covers.</p>
+    </div>
+    <div class="svc-grid" id="svcGrid"></div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">How a job runs</div>
+        <h2>From drop-off<br>to handover</h2>
+      </div>
+      <p class="lede">Most services are done the same day. Nothing gets replaced until you've read the quote and said yes.</p>
+    </div>
+    <div class="track" id="track">
+      <div class="step"><div class="n">1</div><div class="when">07:30 – 09:00</div><h3>Drop off</h3><p>Hand over the keys, tell us what it's doing, and take the loan car.</p></div>
+      <div class="step"><div class="n">2</div><div class="when">Within 2 hours</div><h3>Diagnose</h3><p>Scan, live data, a road test, and a look underneath on the lift.</p></div>
+      <div class="step"><div class="n">3</div><div class="when">By text</div><h3>Quote &amp; approve</h3><p>Itemised parts and labour with photos. You approve line by line.</p></div>
+      <div class="step"><div class="n">4</div><div class="when">Same day for most jobs</div><h3>Repair</h3><p>OEM or quality-matched parts, torqued to the manufacturer's spec.</p></div>
+      <div class="step"><div class="n">5</div><div class="when">Before 18:00</div><h3>Road test &amp; handover</h3><p>A second technician drives it, then we show you the old parts.</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b data-count="4.9" data-dec="1">4.9</b><span>Average from 1,240 reviews</span></div>
+      <div class="stat"><b data-count="18600">18,600</b><span>Cars through the doors since 2009</span></div>
+      <div class="stat"><b data-count="9">9</b><span>Qualified technicians</span></div>
+      <div class="stat"><b data-count="0">0</b><span>Jobs started without your approval</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- OBD -->
+<section id="codes">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">OBD-II fault code lookup</div>
+        <h2>Got a code from<br>a cheap scanner?</h2>
+      </div>
+      <p class="lede">Type it in and we'll tell you, in plain English, what it usually means, whether it's safe to drive, and roughly what it costs to fix.</p>
+    </div>
+    <div class="obd">
+      <div class="scanner rv">
+        <div class="screen" id="screen">
+          <div class="row"><span>HALFSHAFT SCAN v3.2</span><span>MIL: ON</span></div>
+          <div class="code" id="scrCode">P0420</div>
+          <div class="meaning" id="scrMeaning"></div>
+        </div>
+        <form class="scan-form" id="scanForm" novalidate>
+          <input id="codeIn" maxlength="5" placeholder="e.g. P0300" aria-label="Fault code" autocomplete="off" value="P0420">
+          <button class="btn primary" type="submit">Read</button>
+        </form>
+        <div class="err" id="codeErr" role="alert"></div>
+        <div class="chips" id="codeChips"></div>
+      </div>
+      <div class="diag rv" id="diag" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOK -->
+<section class="book" id="book">
+  <div class="wrap book-grid">
+    <div>
+      <div class="eyebrow">Book a bay</div>
+      <h2 style="margin-top:14px">Tell us what<br>it's doing</h2>
+      <p class="lede" style="margin-top:16px">Fill this in and your job card builds on the right. Bring it up on your phone at drop-off, or read the number out when you call.</p>
+      <form class="bk" id="bk">
+        <div class="f"><label for="b-name">Your name</label><input id="b-name" required placeholder="Sam Ortega"></div>
+        <div class="f"><label for="b-phone">Phone</label><input id="b-phone" type="tel" required placeholder="(555) 010-4471"></div>
+        <div class="f"><label for="b-car">Vehicle</label><input id="b-car" required placeholder="2017 Mazda 3, 1.5 petrol"></div>
+        <div class="f"><label for="b-reg">Plate / odometer</label><input id="b-reg" placeholder="7KXP219 · 94,000 km"></div>
+        <div class="f"><label for="b-svc">Service</label>
+          <select id="b-svc">
+            <option>Diagnostics</option><option>Brakes</option><option selected>Servicing</option>
+            <option>Tyres &amp; alignment</option><option>Clutch &amp; gearbox</option><option>Air conditioning</option><option>Not sure yet</option>
+          </select></div>
+        <div class="f"><label for="b-date">Drop-off day</label><input id="b-date" type="date"></div>
+        <div class="f full"><label for="b-notes">What's it doing?</label><textarea id="b-notes" placeholder="Grinding noise from the front left when braking, worse when cold."></textarea></div>
+        <div class="f full"><button class="btn primary" type="submit" style="justify-self:start">Print my job card</button></div>
+      </form>
+    </div>
+    <div class="ticket-wrap">
+      <div class="ticket" id="ticket">
+        <div class="jt"><div><div style="font-size:.7rem;letter-spacing:.1em;color:#7a7262">HALFSHAFT GARAGE · JOB CARD</div><h3 id="t-no">HG-0000</h3></div><div id="t-bay" style="text-align:right;font-size:.75rem">BAY —</div></div>
+        <dl>
+          <dt>Customer</dt><dd id="t-name"></dd>
+          <dt>Phone</dt><dd id="t-phone"></dd>
+          <dt>Vehicle</dt><dd id="t-car"></dd>
+          <dt>Plate/odo</dt><dd id="t-reg"></dd>
+          <dt>Work</dt><dd id="t-svc"></dd>
+          <dt>Drop-off</dt><dd id="t-date"></dd>
+          <dt>Symptoms</dt><dd id="t-notes"></dd>
+        </dl>
+        <div class="boxes"><span class="chk">Quote first</span><span id="t-loan">Loan car</span><span>Keep parts</span></div>
+        <div class="stamp" id="stamp">Ready</div>
+      </div>
+      <p class="notice" id="notice">Grey italic lines are examples until you type your own.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="4" fill="#ffb21a"/><path d="M11 9v22M29 9v22M11 20h18" stroke="#1a1305" stroke-width="4.5" stroke-linecap="square"/><circle cx="20" cy="20" r="4" fill="#ffb21a" stroke="#1a1305" stroke-width="3"/></svg><b>Halfshaft Garage</b></a>
+        <p style="color:var(--muted);margin-top:12px;max-width:38ch">Unit 4, Foundry Lane. Behind the tyre depot, entrance on the left. Six bays, two lifts rated to 4 tonnes.</p>
+      </div>
+      <div><h4>Call the desk</h4><p><span id="phone" class="mono">(555) 014-2290</span><button class="copy" id="copyPhone" type="button">Copy</button></p></div>
+      <div><h4>Hours</h4><ul class="hours"><li><span>Mon–Fri</span><span>07:30–18:00</span></li><li><span>Sat</span><span>08:00–14:00</span></li><li><span>Sun</span><span>Closed</span></li></ul></div>
+      <div><h4>Jump to</h4><ul><li><a href="#services">Services</a></li><li><a href="#process">How a job runs</a></li><li><a href="#codes">Code lookup</a></li><li><a href="#book">Book a bay</a></li></ul></div>
+    </div>
+    <div class="fine"><span>© 2026 Halfshaft Garage</span><span>Lug nuts torqued to 110 N·m. Always.</span></div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =================== HERO 3D SCENE =================== */
+const SPOTS = [
+  {k:'engine', label:'Engine bay', pos:[1.45,1.05,0], n:[0.6,1,0],
+   text:'Plugs gapped to spec, oil checked hot on level ground, belts inspected for glazing and cracks.',
+   spec:[['Oil change','15,000 km / 12 mo'],['Plug gap','0.8 mm typ.'],['Timing belt','per maker, ~100k km']]},
+  {k:'brakes', label:'Front brakes', pos:[1.4,0.36,0.9], n:[0,0,1],
+   text:'Pads replaced below 3 mm. Rotors measured, not guessed. Fluid tested for water content.',
+   spec:[['Pad minimum','3.0 mm'],['Rotor runout','< 0.05 mm'],['Fluid moisture','flush > 3%']]},
+  {k:'tyres', label:'Tyres & suspension', pos:[-1.4,0.36,0.9], n:[0,0,1],
+   text:'Tread read at five points across each tyre. Bushes, links and shocks checked with the wheels hanging.',
+   spec:[['Legal tread','1.6 mm'],['We flag at','3.0 mm'],['Alignment','±0.1°']]},
+  {k:'exhaust', label:'Exhaust & emissions', pos:[-2.28,0.52,-0.45], n:[-1,0,-0.3],
+   text:'Catalyst efficiency read live from the upstream and downstream O2 sensors. This is where P0420 lives.',
+   spec:[['Downstream O2','steady ~0.6 V'],['Leak test','smoke, 1.5 psi'],['Hanger check','all mounts']]},
+  {k:'battery', label:'Battery & charging', pos:[1.85,0.98,-0.5], n:[0.6,1,-0.6],
+   text:'Resting voltage, a load test, and the alternator output with the headlights and blower on.',
+   spec:[['At rest','12.6 V'],['Running','13.8–14.7 V'],['Load test','½ CCA, 15 s']]},
+];
+const readout = document.getElementById('readout');
+const hsLayer = document.getElementById('hotspots');
+let active = 'brakes';
+function showSpot(k, animate){
+  active = k;
+  const s = SPOTS.find(x=>x.k===k);
+  readout.innerHTML = `<div class="eyebrow"><span>Inspection point</span><span>${SPOTS.indexOf(s)+1}/${SPOTS.length}</span></div>
+    <h3>${s.label}</h3><p>${s.text}</p>
+    <dl>${s.spec.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+  if(animate){ readout.classList.remove('swap'); void readout.offsetWidth; readout.classList.add('swap'); }
+  hsLayer.querySelectorAll('.hs').forEach(b=>b.classList.toggle('on', b.dataset.k===k));
+}
+SPOTS.forEach(s=>{
+  const b = document.createElement('button');
+  b.className='hs'; b.dataset.k=s.k; b.type='button';
+  b.setAttribute('aria-label', s.label);
+  b.innerHTML = `<span class="dot"></span><span class="tag">${s.label}</span>`;
+  b.addEventListener('click', ()=>showSpot(s.k, true));
+  hsLayer.appendChild(b); s.el=b;
+});
+showSpot(active,false);
+
+const stage = document.getElementById('stage');
+try { initScene(); } catch(e){
+  const d=document.createElement('div'); d.className='nogl'; d.textContent='The 3D bay needs WebGL, which this browser has turned off.';
+  stage.appendChild(d); hsLayer.hidden=true;
+}
+
+function initScene(){
+  if(!window.THREE) throw new Error('no three');
+  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  stage.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x111a22, 14, 32);
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+
+  // lights
+  scene.add(new THREE.HemisphereLight(0xc4d6e6, 0x1a1408, 0.55));
+  const key = new THREE.SpotLight(0xffffff, 1.5, 30, 0.62, 0.7, 1);
+  key.position.set(3, 9, 4); key.castShadow = true;
+  key.shadow.mapSize.set(1024,1024); key.shadow.bias = -0.0005;
+  scene.add(key); scene.add(key.target);
+  const rim = new THREE.PointLight(0xffb21a, 1.6, 14); rim.position.set(-4.5, 2.5, -3); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0x7fb4ff, 0.45); fill.position.set(-5, 3, 6); scene.add(fill);
+
+  // materials
+  const M = {
+    paint: new THREE.MeshStandardMaterial({color:0x2f6f9f, metalness:0.45, roughness:0.32}),
+    trim: new THREE.MeshStandardMaterial({color:0x151b21, metalness:0.3, roughness:0.6}),
+    glass: new THREE.MeshStandardMaterial({color:0x0a1219, metalness:0.9, roughness:0.08, transparent:true, opacity:0.92}),
+    tyre: new THREE.MeshStandardMaterial({color:0x0f1113, roughness:0.92}),
+    rim: new THREE.MeshStandardMaterial({color:0xaab4bd, metalness:0.85, roughness:0.28}),
+    caliper: new THREE.MeshStandardMaterial({color:0xffb21a, metalness:0.3, roughness:0.45}),
+    head: new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xfff3d6, emissiveIntensity:1.2}),
+    tail: new THREE.MeshStandardMaterial({color:0xff3b30, emissive:0xff2a1f, emissiveIntensity:0.9}),
+    post: new THREE.MeshStandardMaterial({color:0x2a3743, metalness:0.5, roughness:0.5}),
+    amber: new THREE.MeshStandardMaterial({color:0xffb21a, metalness:0.25, roughness:0.5}),
+    floor: new THREE.MeshStandardMaterial({color:0x18222b, roughness:0.95}),
+    rubber: new THREE.MeshStandardMaterial({color:0x222222, roughness:0.9}),
+  };
+  const shadowy = o => { o.traverse(c=>{ if(c.isMesh){ c.castShadow = true; c.receiveShadow = true; } }); return o; };
+
+  // floor + grid + hazard outline
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60,60), M.floor);
+  floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+  const grid = new THREE.GridHelper(60, 60, 0x2b3a47, 0x1d2832); grid.position.y = 0.003; scene.add(grid);
+  const cv = document.createElement('canvas'); cv.width=128; cv.height=16;
+  const cx = cv.getContext('2d'); cx.fillStyle='#111a22'; cx.fillRect(0,0,128,16); cx.fillStyle='#ffb21a';
+  for(let i=-16;i<128;i+=16){ cx.beginPath(); cx.moveTo(i,16); cx.lineTo(i+8,0); cx.lineTo(i+16,0); cx.lineTo(i+8,16); cx.fill(); }
+  const tex = new THREE.CanvasTexture(cv); tex.wrapS = THREE.RepeatWrapping; tex.encoding = THREE.sRGBEncoding;
+  const hz = (w, x, z, rot) => {
+    const t = tex.clone(); t.needsUpdate = true; t.repeat.set(w/1.2,1);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w,0.16), new THREE.MeshStandardMaterial({map:t, roughness:0.8}));
+    m.rotation.x = -Math.PI/2; m.rotation.z = rot||0; m.position.set(x,0.006,z); m.receiveShadow = true; scene.add(m);
+  };
+  hz(6.4,0,2.2); hz(6.4,0,-2.2); hz(4.4,3.2,0,Math.PI/2); hz(4.4,-3.2,0,Math.PI/2);
+
+  // ---- car ----
+  const car = new THREE.Group();
+  const body = new THREE.Shape();
+  body.moveTo(-2.2,0.42); body.lineTo(2.08,0.42);
+  body.quadraticCurveTo(2.32,0.44,2.3,0.68); body.lineTo(2.06,0.9);
+  body.lineTo(0.8,0.99); body.lineTo(-1.82,1.02); body.lineTo(-2.22,0.93);
+  body.quadraticCurveTo(-2.32,0.68,-2.2,0.42);
+  const bodyGeo = new THREE.ExtrudeGeometry(body,{depth:1.5, bevelEnabled:true, bevelThickness:0.06, bevelSize:0.05, bevelSegments:4, curveSegments:16});
+  bodyGeo.translate(0,0,-0.75);
+  car.add(new THREE.Mesh(bodyGeo, M.paint));
+
+  const cab = new THREE.Shape();
+  cab.moveTo(0.82,0.98); cab.lineTo(0.18,1.4); cab.lineTo(-1.02,1.42); cab.lineTo(-1.84,1.0); cab.lineTo(0.82,0.98);
+  const cabGeo = new THREE.ExtrudeGeometry(cab,{depth:1.3, bevelEnabled:true, bevelThickness:0.03, bevelSize:0.03, bevelSegments:2});
+  cabGeo.translate(0,0,-0.65);
+  car.add(new THREE.Mesh(cabGeo, M.glass));
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.26,0.05,1.38), M.paint); roof.position.set(-0.42,1.44,0); car.add(roof);
+  const bp = new THREE.Mesh(new THREE.BoxGeometry(0.1,0.44,1.4), M.paint); bp.position.set(-0.38,1.21,0); car.add(bp);
+  // sills + bumpers
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(2.0,0.08,1.66), M.trim); sill.position.set(0,0.42,0); car.add(sill);
+  const fb = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.16,1.5), M.trim); fb.position.set(2.31,0.52,0); car.add(fb);
+  const rb = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.16,1.5), M.trim); rb.position.set(-2.3,0.52,0); car.add(rb);
+  [-1,1].forEach(s=>{
+    const h = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.1,0.34), M.head); h.position.set(2.3,0.76,s*0.55); car.add(h);
+    const t = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.1,0.36), M.tail); t.position.set(-2.3,0.8,s*0.55); car.add(t);
+    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.16,0.1,0.14), M.paint); mirror.position.set(0.62,1.08,s*0.86); car.add(mirror);
+  });
+  const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.3,12), M.rim);
+  exhaust.rotation.z = Math.PI/2; exhaust.position.set(-2.32,0.4,-0.45); car.add(exhaust);
+  const headBeam = new THREE.SpotLight(0xfff1d0, 0.8, 8, 0.5, 0.8); headBeam.position.set(2.35,0.76,0); headBeam.target.position.set(6,0,0);
+  car.add(headBeam); car.add(headBeam.target);
+
+  // wheels
+  const wheels = [];
+  function makeWheel(side){
+    const g = new THREE.Group();
+    const tyreGeo = new THREE.CylinderGeometry(0.36,0.36,0.26,36); tyreGeo.rotateX(Math.PI/2);
+    g.add(new THREE.Mesh(tyreGeo, M.tyre));
+    const rimGeo = new THREE.CylinderGeometry(0.23,0.23,0.27,24); rimGeo.rotateX(Math.PI/2);
+    g.add(new THREE.Mesh(rimGeo, M.trim));
+    for(let i=0;i<5;i++){
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.05,0.42,0.03), M.rim);
+      sp.position.z = side*0.135; sp.rotation.z = i*Math.PI*2/5; g.add(sp);
+    }
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.04,12).rotateX(Math.PI/2), M.rim);
+    hub.position.z = side*0.145; g.add(hub);
+    return g;
+  }
+  [[1.4,1],[1.4,-1],[-1.4,1],[-1.4,-1]].forEach(([x,s])=>{
+    const w = makeWheel(s); w.position.set(x,0.36,s*0.74); car.add(w); wheels.push(w);
+    const cal = new THREE.Mesh(new THREE.BoxGeometry(0.16,0.12,0.1), M.caliper);
+    cal.position.set(x+0.17,0.52,s*0.66); car.add(cal);
+  });
+  shadowy(car);
+
+  // hotspot anchors
+  SPOTS.forEach(s=>{ const a = new THREE.Object3D(); a.position.set(...s.pos); car.add(a); s.anchor=a; s.normal=new THREE.Vector3(...s.n).normalize(); });
+
+  // ---- lift ----
+  const lift = new THREE.Group();
+  const carriage = new THREE.Group();
+  [-1,1].forEach(s=>{
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.3,3.4,0.3), M.post); post.position.set(0,1.7,s*1.45); lift.add(post);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.32,0.25,0.32), M.amber); band.position.set(0,3.25,s*1.45); lift.add(band);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.7,0.05,0.7), M.post); base.position.set(0,0.025,s*1.45); lift.add(base);
+    const sled = new THREE.Mesh(new THREE.BoxGeometry(0.42,0.36,0.42), M.amber); sled.position.set(0,0,s*1.45); carriage.add(sled);
+    [-1,1].forEach(f=>{
+      const from = new THREE.Vector3(0,0,s*1.45), to = new THREE.Vector3(f*1.0,0,s*0.55);
+      const len = from.distanceTo(to);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(len,0.1,0.14), M.amber);
+      arm.position.copy(from).lerp(to,0.5);
+      arm.rotation.y = -Math.atan2(to.z-from.z, to.x-from.x);
+      carriage.add(arm);
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.08,16), M.rubber); pad.position.set(to.x,0.08,to.z); carriage.add(pad);
+    });
+  });
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.18,3.2), M.post); beam.position.set(0,3.45,0); lift.add(beam);
+  lift.add(carriage); shadowy(lift);
+
+  // tyre stack + toolbox for set dressing
+  const prop = new THREE.Group();
+  for(let i=0;i<4;i++){
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.32,0.13,12,28), M.tyre);
+    t.rotation.x = Math.PI/2; t.position.set(0,0.13+i*0.26,0); prop.add(t);
+  }
+  prop.position.set(-4.4,0,-2.6);
+  const box = new THREE.Group();
+  const cab1 = new THREE.Mesh(new THREE.BoxGeometry(1.4,1.0,0.6), new THREE.MeshStandardMaterial({color:0xb8322a, metalness:0.4, roughness:0.4}));
+  cab1.position.y = 0.6; box.add(cab1);
+  for(let i=0;i<4;i++){ const d = new THREE.Mesh(new THREE.BoxGeometry(1.3,0.02,0.02), M.rim); d.position.set(0,0.3+i*0.22,0.31); box.add(d); }
+  box.position.set(4.6,0,-2.4); box.rotation.y = -0.4;
+  scene.add(shadowy(prop)); scene.add(shadowy(box));
+
+  const bay = new THREE.Group(); bay.add(lift); bay.add(car); scene.add(bay);
+
+  // ---- sizing ----
+  let W=1, H=1, wide=true;
+  function size(){
+    W = stage.clientWidth; H = stage.clientHeight; wide = W > 900;
+    renderer.setSize(W,H,false);
+    camera.aspect = W/H;
+    if(wide) camera.setViewOffset(W, H, -W*0.17, 0, W, H); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  }
+  size(); addEventListener('resize', size);
+
+  // ---- input ----
+  let mx=0, my=0, drag=0, dragTarget=0, dragging=false, lastX=0;
+  addEventListener('pointermove', e=>{ mx = e.clientX/innerWidth*2-1; my = e.clientY/innerHeight*2-1; });
+  const cvs = renderer.domElement;
+  cvs.addEventListener('pointerdown', e=>{ dragging=true; lastX=e.clientX; cvs.setPointerCapture(e.pointerId); });
+  cvs.addEventListener('pointermove', e=>{ if(!dragging) return; dragTarget -= (e.clientX-lastX)*0.008; lastX=e.clientX; });
+  const endDrag = ()=>{ dragging=false; };
+  cvs.addEventListener('pointerup', endDrag); cvs.addEventListener('pointercancel', endDrag);
+
+  let visible = true;
+  new IntersectionObserver(([en])=>{ visible = en.isIntersecting; if(visible) requestAnimationFrame(loop); }).observe(stage);
+
+  const liftEl = document.getElementById('liftH');
+  const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+  const start = performance.now();
+  const v = new THREE.Vector3(), n = new THREE.Vector3(), toCam = new THREE.Vector3();
+  let az = 0.75, spin = 0, lastLift = -1;
+
+  function loop(now){
+    if(!visible) return;
+    const t = (now-start)/1000;
+    const intro = reduce ? 1 : Math.min(1, Math.max(0,(t-0.3)/2.6));
+    const e = ease(intro);
+    const lh = 1.2*e;
+    car.position.y = lh; carriage.position.y = lh + 0.38 - 0.0;
+    if(Math.abs(lh-lastLift)>0.005){ liftEl.textContent = lh.toFixed(2); lastLift = lh; }
+
+    // wheels spin once the car is in the air
+    spin += reduce ? 0 : (0.02 + 0.16*e);
+    wheels.forEach(w=> w.rotation.z = -spin);
+
+    drag += (dragTarget-drag)*0.08;
+    const scrollTurn = Math.min(scrollY, 900)*0.0016;
+    const idle = reduce ? 0 : t*0.06;
+    const targetAz = 0.75 + idle + scrollTurn + drag + mx*0.12;
+    az += (targetAz-az)*0.06;
+    const el = 0.2 + (1-e)*0.25 + my*0.05;
+    const r = (camera.aspect < 1 ? 13.5 : 11) + (1-e)*6;
+    const ty = 1.3 + lh*0.35;
+    camera.position.set(Math.sin(az)*Math.cos(el)*r, ty + Math.sin(el)*r, Math.cos(az)*Math.cos(el)*r);
+    camera.lookAt(0, ty, 0);
+
+    renderer.render(scene, camera);
+
+    // project hotspots
+    SPOTS.forEach(s=>{
+      s.anchor.getWorldPosition(v);
+      toCam.copy(camera.position).sub(v).normalize();
+      n.copy(s.normal).transformDirection(car.matrixWorld);
+      const facing = n.dot(toCam) > -0.05;
+      v.project(camera);
+      const x = (v.x+1)/2*W, y = (1-v.y)/2*H;
+      s.el.style.transform = `translate(${x-8}px,${y-8}px)`;
+      s.el.classList.toggle('behind', !facing);
+      s.el.tabIndex = 0;
+    });
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* =================== SERVICES =================== */
+const ICONS = {
+  diag:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="6" y="10" width="36" height="26" rx="3"/><path d="M12 28l6-8 5 5 6-9 7 12"/><path d="M18 42h12"/></svg>',
+  brake:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="5"/><path d="M33 9a16 16 0 0 1 6 9l-7 3a9 9 0 0 0-4-6z" fill="currentColor"/></svg>',
+  oil:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M24 6c6 9 12 15 12 23a12 12 0 0 1-24 0c0-8 6-14 12-23z"/><path d="M19 30a5 5 0 0 0 5 5"/></svg>',
+  tyre:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="8"/><path d="M24 7v6M24 35v6M7 24h6M35 24h6M12 12l4 4M32 32l4 4M36 12l-4 4M16 32l-4 4"/></svg>',
+  gear:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="3"/><circle cx="24" cy="12" r="3"/><circle cx="36" cy="12" r="3"/><circle cx="12" cy="36" r="3"/><circle cx="24" cy="36" r="3"/><path d="M12 15v18M24 15v18M36 15v9H12"/></svg>',
+  ac:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M24 4v40M7 14l34 20M7 34l34-20"/><path d="M19 8l5 4 5-4M19 40l5-4 5 4"/></svg>',
+};
+const SERVICES = [
+  {i:'diag', t:'Diagnostics', p:'from <b>$89</b>', d:'Warning light on, odd noise, or it just feels wrong. We find the cause before we quote a fix.',
+   list:['Full scan of every module','Freeze-frame and live sensor data','30-minute road test','Fee credited if you go ahead'], spec:'Dealer-level scan tools · J2534 reflash'},
+  {i:'brake', t:'Brakes', p:'from <b>$180</b> / axle', d:'Pads, rotors, calipers and fluid. Squeal, grind, pull or a soft pedal.',
+   list:['Pads and rotors measured','Caliper slides cleaned and greased','Fluid moisture test','Wheels torqued by hand'], spec:'Pads min. 3 mm · DOT 4 fluid'},
+  {i:'oil', t:'Servicing', p:'from <b>$149</b>', d:'Logbook servicing that keeps your manufacturer warranty intact.',
+   list:['Oil and filter to spec grade','40-point inspection report','All fluids topped up','Service light reset'], spec:'Stamps your logbook · OEM filters'},
+  {i:'tyre', t:'Tyres & alignment', p:'alignment <b>$95</b>', d:'Fitting, balancing, puncture repair and four-wheel laser alignment.',
+   list:['Tread depth on every tyre','Balance to 5 g','Before/after alignment printout','TPMS sensors re-learned'], spec:'Toe ±0.1° · camber ±0.25°'},
+  {i:'gear', t:'Clutch & gearbox', p:'<b>quote</b> after inspection', d:'Slipping clutch, crunchy shifts, or an automatic that hesitates.',
+   list:['Clutch and flywheel replacement','Auto transmission fluid service','Gearbox mount checks','Adaptations reset'], spec:'Dual-mass flywheels measured for play'},
+  {i:'ac', t:'Air conditioning', p:'regas from <b>$120</b>', d:'Blowing warm, smelling musty, or the compressor clicks on and off.',
+   list:['Vacuum and leak test','Regas by weight to spec','Cabin filter replaced','Vent outlet temperature check'], spec:'R134a and R1234yf'},
+];
+const grid = document.getElementById('svcGrid');
+SERVICES.forEach((s, idx)=>{
+  const el = document.createElement('article');
+  el.className = 'svc rv';
+  el.innerHTML = `<div class="svc-inner">
+    <div class="face front">
+      <div class="ico">${ICONS[s.i]}</div>
+      <h3>${s.t}</h3><div class="price">${s.p}</div><p>${s.d}</p>
+      <button class="flip" type="button" aria-label="Show what ${s.t} includes">What's included</button>
+    </div>
+    <div class="face back">
+      <div class="eyebrow">${s.t} covers</div>
+      <ul>${s.list.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <div class="spec">${s.spec}</div>
+      <button class="flip" type="button" aria-label="Back to ${s.t}">Flip back</button>
+    </div></div>`;
+  el.querySelectorAll('.flip').forEach(b=>b.addEventListener('click', ()=>el.classList.toggle('flipped')));
+  if(!reduce && matchMedia('(hover:hover)').matches){
+    el.addEventListener('pointermove', e=>{
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX-r.left)/r.width-0.5, py = (e.clientY-r.top)/r.height-0.5;
+      el.style.transform = `rotateX(${(-py*10).toFixed(2)}deg) rotateY(${(px*12).toFixed(2)}deg) translateZ(10px)`;
+    });
+    el.addEventListener('pointerleave', ()=>{ el.style.transform=''; });
+  }
+  el.style.transitionDelay = (idx%3)*60+'ms';
+  grid.appendChild(el);
+});
+
+/* =================== REVEALS (transform only) =================== */
+if(!reduce && 'IntersectionObserver' in window){
+  const io = new IntersectionObserver(es=>es.forEach(en=>{
+    if(en.isIntersecting){ en.target.classList.remove('pre'); io.unobserve(en.target); }
+  }), {rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.rv').forEach(el=>{
+    if(el.getBoundingClientRect().top > innerHeight){ el.classList.add('pre'); io.observe(el); }
+  });
+}
+
+/* =================== PROCESS PROGRESS =================== */
+const track = document.getElementById('track');
+const steps = [...track.querySelectorAll('.step')];
+function trackProgress(){
+  const r = track.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, (innerHeight*0.7 - r.top) / (r.height + innerHeight*0.2)));
+  track.style.setProperty('--p', p.toFixed(3));
+  steps.forEach((s,i)=> s.classList.toggle('on', p >= i/(steps.length-1) - 0.02 && p > 0));
+}
+addEventListener('scroll', trackProgress, {passive:true}); trackProgress();
+
+/* =================== COUNTERS =================== */
+const counters = document.querySelectorAll('[data-count]');
+if(!reduce && 'IntersectionObserver' in window){
+  const cio = new IntersectionObserver(es=>es.forEach(en=>{
+    if(!en.isIntersecting) return; cio.unobserve(en.target);
+    const el = en.target, end = parseFloat(el.dataset.count), dec = +(el.dataset.dec||0);
+    if(end===0) return;
+    const t0 = performance.now();
+    const tick = now=>{
+      const k = Math.min(1,(now-t0)/1400), v = end*(1-Math.pow(1-k,3));
+      el.textContent = dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US');
+      if(k<1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }), {threshold:.6});
+  counters.forEach(c=>cio.observe(c));
+}
+
+/* =================== OBD LOOKUP =================== */
+const CODES = {
+  P0420:{m:'Catalyst system efficiency below threshold (bank 1)', sev:'warn', s:'Book soon', c:['Worn catalytic converter','Lazy downstream O2 sensor','Exhaust leak before the cat','Engine running rich or misfiring'], cost:'$180 – $1,800', n:'Often a $180 sensor, not a $1,500 converter. We test both before quoting.'},
+  P0300:{m:'Random or multiple cylinder misfire detected', sev:'crit', s:'Stop driving', c:['Worn spark plugs or coil packs','Vacuum leak','Low fuel pressure','Clogged injectors'], cost:'$120 – $650', n:'A flashing check-engine light means unburnt fuel is cooking the catalytic converter. Park it and call us.'},
+  P0171:{m:'System too lean (bank 1)', sev:'warn', s:'Book soon', c:['Cracked intake hose or vacuum leak','Dirty mass airflow sensor','Weak fuel pump','Leaking intake gasket'], cost:'$90 – $500', n:'A smoke test finds most vacuum leaks in under 20 minutes.'},
+  P0128:{m:'Coolant temperature below thermostat regulating temperature', sev:'ok', s:'Safe to drive', c:['Thermostat stuck open','Faulty coolant temp sensor','Low coolant'], cost:'$140 – $320', n:'Expect weak cabin heat and slightly worse fuel economy until it is fixed.'},
+  P0442:{m:'Evaporative emission system small leak detected', sev:'ok', s:'Safe to drive', c:['Loose or worn fuel cap','Cracked EVAP hose','Purge valve not sealing'], cost:'$0 – $280', n:'Tighten the fuel cap until it clicks and drive a few days. If the light stays on, bring it in.'},
+  P0455:{m:'Evaporative emission system large leak detected', sev:'ok', s:'Safe to drive', c:['Fuel cap missing or not sealing','Disconnected EVAP line','Faulty vent valve'], cost:'$0 – $350', n:'You may notice a fuel smell around the car.'},
+  P0401:{m:'Exhaust gas recirculation flow insufficient', sev:'warn', s:'Book soon', c:['Carbon-blocked EGR passages','Stuck EGR valve','Faulty EGR position sensor'], cost:'$160 – $700', n:'Common on diesels that do mostly short trips.'},
+  P0562:{m:'System voltage low', sev:'warn', s:'Book soon', c:['Failing alternator','Weak battery','Corroded terminals or ground strap'], cost:'$0 – $650', n:'If the battery light is also on, you may only have a few minutes of driving left.'},
+  P0700:{m:'Transmission control system malfunction', sev:'warn', s:'Book soon', c:['A second transmission code is stored','Low or burnt ATF','Faulty solenoid pack'], cost:'$110 – $1,400', n:'This code points at another one. We read the transmission module directly to find it.'},
+  P0217:{m:'Engine coolant over-temperature condition', sev:'crit', s:'Stop driving', c:['Coolant leak','Failed water pump','Radiator fan not running','Head gasket failure'], cost:'$150 – $2,500', n:'Switch off now. Driving an overheating engine is how a $150 hose becomes a $2,500 head gasket.'},
+  C0035:{m:'Left front wheel speed sensor circuit', sev:'warn', s:'Book soon', c:['Damaged sensor wire','Dirty or cracked tone ring','Failed sensor'], cost:'$90 – $320', n:'ABS and traction control are probably switched off. Normal brakes still work.'},
+  U0100:{m:'Lost communication with engine control module', sev:'crit', s:'Stop driving', c:['Corroded CAN bus connector','Blown ECM fuse','Failed ECM'], cost:'$90 – $1,500', n:'The car may stall or refuse to start. Have it towed if it is running badly.'},
+};
+const SYS = {P:'powertrain (engine and transmission)', C:'chassis (brakes, steering, suspension)', B:'body (airbags, locks, comfort)', U:'network (modules talking to each other)'};
+const chipsEl = document.getElementById('codeChips');
+['P0300','P0171','P0128','P0442','P0562','C0035'].forEach(c=>{
+  const b = document.createElement('button'); b.type='button'; b.textContent=c;
+  b.addEventListener('click', ()=>{ codeIn.value=c; lookup(c); }); chipsEl.appendChild(b);
+});
+const codeIn = document.getElementById('codeIn'), errEl = document.getElementById('codeErr');
+const scrCode = document.getElementById('scrCode'), scrM = document.getElementById('scrMeaning'), diag = document.getElementById('diag');
+let typer;
+function typeOut(text){
+  clearInterval(typer);
+  if(reduce){ scrM.innerHTML = text + ' <span class="cursor"></span>'; return; }
+  let i=0; scrM.innerHTML='<span class="cursor"></span>';
+  typer = setInterval(()=>{ i+=2; scrM.innerHTML = text.slice(0,i) + ' <span class="cursor"></span>'; if(i>=text.length) clearInterval(typer); }, 18);
+}
+function lookup(raw){
+  const code = raw.trim().toUpperCase();
+  if(!/^[PCBU][0-3][0-9A-F]{3}$/.test(code)){
+    errEl.textContent = 'Codes are one letter (P, C, B or U) and four characters, like P0420. Check the scanner screen and try again.';
+    return;
+  }
+  errEl.textContent='';
+  const d = CODES[code];
+  scrCode.textContent = code;
+  if(d){
+    typeOut(d.m.toUpperCase());
+    diag.innerHTML = `<div class="diag-top"><div class="eyebrow">${code} · ${SYS[code[0]].split(' (')[0]}</div><span class="pill ${d.sev}">${d.s}</span></div>
+      <h3>${d.m}</h3>
+      <div class="cols"><div><h4>Usual causes</h4><ul>${d.c.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div><h4>Typical repair cost</h4><div class="cost">${d.cost}</div><p style="color:var(--muted);font-size:.88rem">Parts and labour, most cars</p></div></div>
+      <p class="note">${d.n}</p>
+      <a class="btn primary" href="#book" style="justify-self:start" data-svc="Diagnostics">Book a diagnostic, $89</a>`;
+  } else {
+    typeOut('NO PLAIN-ENGLISH NOTE ON FILE');
+    diag.innerHTML = `<div class="diag-top"><div class="eyebrow">${code}</div><span class="pill warn">Needs a scan</span></div>
+      <h3>A ${SYS[code[0]]} code</h3>
+      <p class="note" style="border:0;padding:0">We don't have a write-up for this one. ${code[1]==='0'?'It is a generic code, so the meaning is the same on every make.':'It is a manufacturer-specific code, so the meaning depends on your make.'} A full scan pins it down and the $89 fee comes off the repair.</p>
+      <a class="btn primary" href="#book" style="justify-self:start" data-svc="Diagnostics">Book a diagnostic, $89</a>`;
+  }
+  diag.classList.remove('swap'); void diag.offsetWidth;
+  diag.animate?.([{transform:'translateY(10px)', opacity:.4},{transform:'none', opacity:1}], {duration: reduce?1:450, easing:'cubic-bezier(.2,.8,.2,1)'});
+  diag.querySelector('[data-svc]')?.addEventListener('click', ()=>{ document.getElementById('b-svc').value='Diagnostics'; renderTicket(); });
+}
+document.getElementById('scanForm').addEventListener('submit', e=>{ e.preventDefault(); lookup(codeIn.value); });
+lookup('P0420');
+
+/* =================== BOOKING / JOB CARD =================== */
+const dt = new Date(); const pad = x=>String(x).padStart(2,'0');
+const jobNo = `HG-${String(dt.getFullYear()).slice(2)}${pad(dt.getMonth()+1)}${pad(dt.getDate())}-${100+Math.floor(Math.random()*900)}`;
+document.getElementById('t-no').textContent = jobNo;
+const next = new Date(dt); next.setDate(dt.getDate()+1); if(next.getDay()===0) next.setDate(next.getDate()+1);
+const dateIn = document.getElementById('b-date');
+dateIn.value = `${next.getFullYear()}-${pad(next.getMonth()+1)}-${pad(next.getDate())}`;
+dateIn.min = `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+const fields = {name:'b-name', phone:'b-phone', car:'b-car', reg:'b-reg', svc:'b-svc', date:'b-date', notes:'b-notes'};
+const ticket = document.getElementById('ticket'), stamp = document.getElementById('stamp'), notice = document.getElementById('notice');
+function fmtDate(v){ if(!v) return ''; const [y,m,d] = v.split('-').map(Number); const x = new Date(y,m-1,d);
+  return x.toLocaleDateString('en-US',{weekday:'short', day:'numeric', month:'short'}) + ' · 07:30–09:00'; }
+function renderTicket(){
+  for(const [k,id] of Object.entries(fields)){
+    const inp = document.getElementById(id), out = document.getElementById('t-'+k);
+    let val = inp.value.trim(), ex = false;
+    if(k==='date') val = fmtDate(inp.value);
+    if(!val){ val = inp.placeholder || '—'; ex = true; }
+    out.textContent = val; out.classList.toggle('ex', ex);
+  }
+  const svc = document.getElementById('b-svc').value;
+  document.getElementById('t-bay').innerHTML = 'BAY ' + ({'Tyres & alignment':'4 · ALIGN', 'Air conditioning':'6 · A/C'}[svc] || '2 · LIFT');
+  document.getElementById('t-loan').classList.toggle('chk', svc !== 'Tyres & alignment');
+}
+Object.values(fields).forEach(id=>document.getElementById(id).addEventListener('input', ()=>{ stamp.classList.remove('go'); renderTicket(); }));
+renderTicket();
+document.getElementById('bk').addEventListener('submit', e=>{
+  e.preventDefault();
+  const missing = ['b-name','b-phone','b-car'].filter(id=>!document.getElementById(id).value.trim());
+  if(missing.length){
+    notice.innerHTML = '<b>Add your name, phone and vehicle</b> so the job card has what the desk needs.';
+    document.getElementById(missing[0]).focus(); return;
+  }
+  renderTicket();
+  ticket.classList.remove('print'); stamp.classList.remove('go'); void ticket.offsetWidth;
+  ticket.classList.add('print'); setTimeout(()=>stamp.classList.add('go'), reduce?0:700);
+  notice.innerHTML = `<b>Job card ${jobNo} is ready.</b> Nothing is sent from this page, so call the desk on (555) 014-2290 and quote the number to lock in your slot.`;
+});
+
+/* copy phone */
+document.getElementById('copyPhone').addEventListener('click', e=>{
+  const btn = e.currentTarget, txt = document.getElementById('phone').textContent;
+  navigator.clipboard?.writeText(txt).then(()=>{ btn.textContent='Copied'; setTimeout(()=>btn.textContent='Copy',1600); })
+    .catch(()=>{ const r=document.createRange(); r.selectNodeContents(document.getElementById('phone')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); });
+});
+})();
+</script>
+</body>
+</html>
